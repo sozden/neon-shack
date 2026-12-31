@@ -12,10 +12,16 @@ Radyo amatörleri için ücretsiz 2027 takvimli duvar kâğıdı; çağrı işar
 |---|---|
 | ![Klasik telsiz](samples/vintage.jpg) | <img src="samples/phone.jpg" height="400" alt="Telefon yerleşimi"> |
 
+## QO-100 sürümü
+
+Telsiz, Es'hail-2'nin dar bant transponderinde 10489.777 MHz'e ayarlıdır. Ekranda buna karşılık gelen 2400.277 MHz çıkış frekansı ve şelalede 10489.750 MHz'teki PSK işaretçisi görünür. Tabelaya küçük bir QO-100 satırı eklenir.
+
+![QO-100 sürümü](samples/qo100.jpg)
+
 ## Nasıl kullanılır
 
 1. Çağrı işaretini yaz (en çok 10 karakter; `/P` ve `/QRP` de olur).
-2. Telsizi, neon rengini ve ekran boyutunu seç.
+2. Telsizi (modern, klasik ya da QO-100), neon rengini ve ekran boyutunu seç.
 3. Takvim dilini ve haftanın ilk gününü seç.
 4. Duvar kâğıdını JPG ya da PNG olarak indir.
 

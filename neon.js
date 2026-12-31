@@ -55,20 +55,24 @@ function edt(m,w,h){// maske içindeki her noktanın dışarıya uzaklığı
  const bir=(n,o0,st)=>{for(let i=0;i<n;i++)f[i]=o[o0+i*st];let k=0;v[0]=0;z[0]=-1e20;z[1]=1e20;for(let q=1;q<n;q++){let s;for(;;){s=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k]);if(s<=z[k])k--;else break}k++;v[k]=q;z[k]=s;z[k+1]=1e20}k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;d[q]=(q-v[k])**2+f[v[k]]}for(let i=0;i<n;i++)o[o0+i*st]=d[i]};
  for(let x=0;x<w;x++)bir(h,x,w);for(let y=0;y<h;y++)bir(w,y*w,1);for(let i=0;i<o.length;i++)o[i]=Math.sqrt(o[i]);return o}
 
-const TEL={modern:{m:[8.36,2.96,.482],b:4.4,y:.82,k:.155,ek:1},retro:{m:[-8.92,3.4,.302],b:3.7,y:.60,k:.165,ek:0}};
+const MOD={m:[8.36,2.96,.482],b:4.4,y:.82,k:.155,ek:1},TEL={modern:MOD,qo100:MOD,retro:{m:[-8.92,3.4,.302],b:3.7,y:.60,k:.165,ek:0}};
 
-/** zemin, isik: {w,h,data}; tel: 'modern'|'retro'; renk: doğrusal [r,g,b]. S = zemin.w/1584. ImageData verisi döndürür. */
+// Tabelada çağrı işaretinin altına gelen küçük ikinci satır
+const ALT={qo100:'QO-100'};
+/** zemin, isik: {w,h,data}; tel: 'modern'|'retro'|'qo100'; renk: doğrusal [r,g,b]. S = zemin.w/1584. ImageData verisi döndürür. */
 export function sahne(zemin,isik,tel,cagri,renk){
  const W=zemin.w,H=zemin.h,S=W/TW,src=zemin.data,out=new Uint8ClampedArray(src.length);
  const bx=700,by=30,bw=520,bh=312,rw=Math.round(bw*S),rh=Math.round(bh*S),rx=Math.round(bx*S),ry=Math.round(by*S),n=rw*rh;
- const D=new Float32Array(n).fill(99);let olc=1,sag=0;
+ const D=new Float32Array(n).fill(99),dolgu=ALT[tel]?16:9;let olc=1,sag=0;
  if(cagri){const y=yaziYolu(cagri),oran=3.53;olc=Math.min(1,oran/y.w);const h=homografi([[806,119],[1122,101],[1122,190.5],[806,206.5]]);
-  const R=26;for(const s of y.o){const p=yumusat(s).map(q=>{const t=uyg(h,.5+(q[0]-y.w/2)*olc/oran,.5+(q[1]-.5)*olc);sag=Math.max(sag,t[0]);return[(t[0]-bx),(t[1]-by)]});
+  const R=36,yol=y.o.map(s=>[s,q=>[.5+(q[0]-y.w/2)*olc/oran,.5+(q[1]-.5)*olc],0]);
+  if(ALT[tel]){const a=yaziYolu(ALT[tel],.36),k=.30,ust=.5-.5*olc-.36;for(const s of a.o)yol.push([s,q=>[.5+(q[0]-a.w/2)*k/oran,ust+(q[1]-1)*k],6.4*Math.max(olc,.72)-3.1])}
+  for(const[s,yer,ince]of yol){const p=yumusat(s).map(q=>{const t=uyg(h,...yer(q));if(!ince)sag=Math.max(sag,t[0]);return[(t[0]-bx),(t[1]-by)]});
    for(let i=1;i<p.length;i++){const[ax,ay]=p[i-1],dx=p[i][0]-ax,dy=p[i][1]-ay,l2=dx*dx+dy*dy||1e-9;const x0=Math.max(0,Math.floor((Math.min(ax,p[i][0])-R)*S)),x1=Math.min(rw-1,Math.ceil((Math.max(ax,p[i][0])+R)*S)),y0=Math.max(0,Math.floor((Math.min(ay,p[i][1])-R)*S)),y1=Math.min(rh-1,Math.ceil((Math.max(ay,p[i][1])+R)*S));
-    for(let yy=y0;yy<=y1;yy++){const py=(yy+.5)/S-ay;for(let xx=x0;xx<=x1;xx++){const px=(xx+.5)/S-ax,t=sat((px*dx+py*dy)/l2),ex=px-t*dx,ey=py-t*dy,q=ex*ex+ey*ey,k=yy*rw+xx;if(q<D[k]*D[k])D[k]=Math.sqrt(q)}}}}}
+    for(let yy=y0;yy<=y1;yy++){const py=(yy+.5)/S-ay;for(let xx=x0;xx<=x1;xx++){const px=(xx+.5)/S-ax,t=sat((px*dx+py*dy)/l2),ex=px-t*dx,ey=py-t*dy,q=Math.sqrt(ex*ex+ey*ey)+ince,k=yy*rw+xx;if(q<D[k])D[k]=q}}}}}
  const r=6.4*Math.max(olc,.72),R=r+10.5,tup=new Float32Array(n),sg=(a,s)=>1/(1+Math.exp(sat(a/s,-50,50)));for(let i=0;i<n;i++)tup[i]=sg(D[i]-r,.3);
  // pleksi levha: harflerin çevresini saran, boşlukları kapanmış şekil
- const A=new Uint8Array(n);for(let i=0;i<n;i++)A[i]=D[i]<R+9?1:0;const E=edt(A,rw,rh),rim=new Float32Array(n),lev=new Float32Array(n);for(let i=0;i<n;i++){rim[i]=9-E[i]/S;lev[i]=sg(rim[i],.45)}
+ const A=new Uint8Array(n);for(let i=0;i<n;i++)A[i]=D[i]<R+dolgu?1:0;const E=edt(A,rw,rh),rim=new Float32Array(n),lev=new Float32Array(n);for(let i=0;i<n;i++){rim[i]=dolgu-E[i]/S;lev[i]=sg(rim[i],.45)}
  const kay=(a,dx,dy)=>{const o=new Float32Array(n);dx=Math.round(dx*S);dy=Math.round(dy*S);for(let y=dy;y<rh;y++)o.set(a.subarray((y-dy)*rw,(y-dy)*rw+rw-dx),y*rw+dx);return o};
  const gol=bulanik(kay(lev,3,6),rw,rh,5*S),iki=kay(bulanik(tup,rw,rh,3*S),7,4),hal=bulanik(tup,rw,rh,1.6*S);
  const rp=new Float32Array(n);for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const X=x/S+bx,Y=y/S+by,i=y*rw+x,yon=sat(.45+.55*((X-960)/200-(Y-150)/90),.12,1);rp[i]=Math.exp(-((rim[i]/1.1)**2))*yon*(.75+.5*Math.sin(X*.09+Y*.05)**2)}

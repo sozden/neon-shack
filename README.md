@@ -12,10 +12,16 @@ A free 2027 calendar wallpaper for radio amateurs, with your callsign in neon.
 |---|---|
 | ![Vintage radio](samples/vintage.jpg) | <img src="samples/phone.jpg" height="400" alt="Phone layout"> |
 
+## QO-100 edition
+
+The radio is tuned to 10489.777 MHz on the narrowband transponder of Es'hail-2, with the matching 2400.277 MHz uplink and the PSK beacon at 10489.750 MHz on the waterfall. The sign gets a small second line that reads QO-100.
+
+![QO-100 edition](samples/qo100.jpg)
+
 ## How to use it
 
 1. Type your callsign (up to 10 characters; `/P` and `/QRP` work too).
-2. Pick a radio, a neon colour and your screen size.
+2. Pick a radio (modern, vintage or QO-100), a neon colour and your screen size.
 3. Pick the calendar language and the first day of the week.
 4. Download the wallpaper as JPG or PNG.
 
